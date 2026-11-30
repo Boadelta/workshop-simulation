@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Completion Workshop | Simulation</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark">CW</div><div><strong>Workshop</strong><span>Simulation System</span></div></div>
+      <div class="nav-label">WORKSPACE</div>
+      <nav id="navigation">
+        <button class="nav-link active" data-page="dashboard"><span>▦</span> Dashboard</button>
+        <button class="nav-link" data-page="jobs"><span>▤</span> Job Management</button>
+        <button class="nav-link" data-page="library"><span>◫</span> Assembly Library</button>
+        <button class="nav-link" data-page="configuration"><span>⚙</span> Activity Configuration</button>
+        <button class="nav-link" data-page="run"><span>▶</span> Run Simulation</button>
+        <button class="nav-link" data-page="reports"><span>▥</span> Simulation Reports</button>
+      </nav>
+      <div class="sidebar-foot"><span class="status-dot"></span> <span id="storage-label">Local workspace</span></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div><div class="eyebrow">COMPLETION WORKSHOP</div><h1 id="page-title">Dashboard</h1></div>
+        <div class="topbar-right"><span class="api-status" id="api-status">Connecting…</span><div class="avatar">WS</div></div>
+      </header>
+
+      <section class="page active" id="page-dashboard">
+        <div class="welcome-row">
+          <div><h2>Workshop overview</h2><p>Monitor jobs, simulation activity and predicted readiness.</p></div>
+          <button class="primary-btn" data-go="run">Run a simulation <span>→</span></button>
+        </div>
+        <div class="stat-grid">
+          <article class="stat-card"><div class="stat-label">Jobs</div><div class="stat-value" id="stat-jobs">0</div><div class="stat-note">Jobs in the workspace</div></article>
+          <article class="stat-card"><div class="stat-label">Assemblies to process</div><div class="stat-value" id="stat-assemblies">0</div><div class="stat-note">Across all jobs, including quantities</div></article>
+          <article class="stat-card"><div class="stat-label">Simulation runs</div><div class="stat-value" id="stat-runs">0</div><div class="stat-note">Saved results</div></article>
+          <article class="stat-card"><div class="stat-label">Latest predicted ready</div><div class="stat-value compact" id="stat-finish">—</div><div class="stat-note">Clock time from the latest run</div></article>
+        </div>
+        <div class="content-grid">
+          <article class="panel"><div class="panel-heading"><div><h3>Jobs in workspace</h3><p>Current jobs ready for simulation</p></div><button class="text-btn" data-go="jobs">Manage jobs →</button></div><div id="dashboard-jobs" class="empty-state">No jobs have been added yet.</div></article>
+          <article class="panel"><div class="panel-heading"><div><h3>Latest bottlenecks</h3><p>Activities with recorded queue waiting</p></div></div><div id="dashboard-bottlenecks" class="empty-state">Run a simulation to see bottleneck information.</div></article>
+        </div>
+      </section>
+
+      <section class="page" id="page-jobs">
+        <div class="page-intro"><div><h2>Job Management</h2><p>Choose the assemblies each job needs. Duration groups come from the Assembly Library, so none are entered here.</p></div><button class="secondary-btn" id="load-sample">Load sample job</button></div>
+        <div class="content-grid job-layout">
+          <article class="panel">
+            <div class="panel-heading"><div><h3 id="job-form-title">Job details</h3><p>Enter the job information below</p></div></div>
+            <form id="job-form">
+              <div class="form-grid">
+                <label>Job ID <input id="job-id" placeholder="Auto-generated if blank"></label>
+                <label>Well name <input id="well-name" required placeholder="e.g. Ekulama"></label>
+                <label>Load-out date <input id="load-out" type="date"></label>
+                <label>Handover date <input id="handover" type="date"></label>
+              </div>
+              <div class="section-divider"></div>
+              <div class="panel-heading subheading"><div><h3>Assemblies</h3><p>Pick an assembly and how many are needed</p></div><button type="button" class="secondary-btn" id="add-line">＋ Add assembly</button></div>
+              <div id="line-editor"></div>
+              <div class="form-actions"><button type="button" class="secondary-btn" id="cancel-edit" hidden>Cancel edit</button><button class="primary-btn" type="submit">Save job</button></div>
+              <div id="job-message" class="run-message"></div>
+            </form>
+          </article>
+          <article class="panel"><div class="panel-heading"><div><h3>Saved jobs</h3><p>Jobs currently in the workspace</p></div></div><div id="jobs-list" class="stack-list empty-state">No jobs added yet.</div></article>
+        </div>
+      </section>
+
+      <section class="page" id="page-library">
+        <div class="page-intro"><div><h2>Assembly Library</h2><p>Define what each assembly contains, its route and its duration groups once. Inspection groups belong to tools; every other group belongs to the assembly.</p></div><button class="primary-btn" id="new-assembly">＋ New custom assembly</button></div>
+        <div id="assembly-notice"></div>
+        <div class="content-grid library-layout">
+          <article class="panel"><div class="panel-heading"><div><h3>Assemblies</h3><p>Standard templates and your custom assemblies</p></div></div><div id="assembly-list"></div></article>
+          <article class="panel" id="assembly-editor-panel"><div class="empty-state">Select an assembly to edit, or create a custom one.</div></article>
+        </div>
+        <article class="panel tools-panel"><div class="panel-heading"><div><h3>Tool register</h3><p>Each tool's technical inspection group, plus an optional additional quality check (e.g. a function test)</p></div></div><div id="tool-register"></div></article>
+      </section>
+
+      <section class="page" id="page-configuration">
+        <div class="page-intro"><h2>Activity Configuration</h2><p>Duration groups, resources, the working calendar and pressure-test failure handling.</p></div>
+        <div class="notice"><strong>Where groups live:</strong> Technical Inspection groups are assigned per tool (Assembly Library → Tool register). Make-up, Torquing, Pressure Test and Final Verification groups are assigned per assembly. Here you set the minutes for each group and what each activity needs.</div>
+        <div id="configuration-editor"></div>
+        <div class="sticky-actions"><span id="config-message" class="muted">Changes are not saved until you select Save configuration.</span><button class="primary-btn" id="save-config">Save configuration</button></div>
+      </section>
+
+      <section class="page" id="page-run">
+        <div class="page-intro"><h2>Run Simulation</h2><p>Run all saved jobs together using the current library and configuration.</p></div>
+        <div class="run-layout">
+          <article class="panel">
+            <div class="panel-heading"><div><h3>Simulation inputs</h3><p>Review before starting</p></div></div>
+            <div class="readiness-list">
+              <div><span class="check">✓</span><div><strong>Jobs and assemblies</strong><small id="run-job-count">No jobs added</small></div><button class="text-btn" data-go="jobs">Edit</button></div>
+              <div><span class="check">✓</span><div><strong>Assembly routes and groups</strong><small>Set once per assembly in the library</small></div><button class="text-btn" data-go="library">Edit</button></div>
+              <div><span class="check">✓</span><div><strong>Resources and calendar</strong><small>Shared pools, shifts and breaks</small></div><button class="text-btn" data-go="configuration">Edit</button></div>
+            </div>
+            <div class="form-grid run-fields">
+              <label>Start date and time <input id="run-start" type="datetime-local"></label>
+              <label>Random seed (for failure probability) <input id="run-seed" type="number" placeholder="Use saved seed"></label>
+            </div>
+            <div class="run-footer"><button class="primary-btn large" id="run-simulation">▶ Run simulation</button></div>
+            <div id="run-result-message" class="run-message"></div>
+          </article>
+          <article class="panel assumptions">
+            <h3>Model rules</h3>
+            <ul><li>Technical inspection is done per item; make-up starts when every item of the assembly is done.</li><li>Make-up, torquing, pressure test and final verification are done per assembly, in the order of its own route.</li><li>Technical inspection and final verification share one inspector pool.</li><li>Work pauses for breaks and between shifts.</li><li>Priority: earliest load-out, then handover, then first come first served.</li></ul>
+            <h3 class="spaced">Values still to confirm</h3>
+            <div id="assumption-list" class="assumption-list"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="page" id="page-reports">
+        <div class="page-intro report-intro"><div><h2>Simulation Reports</h2><p>Predicted readiness, resource use and bottlenecks.</p></div><select id="report-select"><option value="">Select a simulation run</option></select></div>
+        <div id="report-content" class="empty-report"><div class="empty-icon">▥</div><h3>No simulation selected</h3><p>Run a simulation to generate completion and bottleneck reports.</p><button class="secondary-btn" data-go="run">Go to Run Simulation</button></div>
+      </section>
+      <footer class="main-footer">Completion Workshop Simulation System <span>Prototype v0.8.1</span></footer>
+    </main>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

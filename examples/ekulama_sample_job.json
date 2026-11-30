@@ -1,0 +1,24 @@
+{
+  "job_id": "EKULAMA-SAMPLE",
+  "well_name": "Ekulama (sample)",
+  "load_out_date": "2026-12-10",
+  "handover_date": "2026-12-08",
+  "assemblies": [
+    {
+      "template_id": "safety_valve_assembly",
+      "quantity": 2
+    },
+    {
+      "template_id": "dual_packer_assembly",
+      "quantity": 1
+    },
+    {
+      "template_id": "adjustable_union_assembly",
+      "quantity": 1
+    },
+    {
+      "template_id": "glm_assembly",
+      "quantity": 3
+    }
+  ]
+}
